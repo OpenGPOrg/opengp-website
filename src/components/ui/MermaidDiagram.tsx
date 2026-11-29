@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowsOutSimple, Code, Copy, Check, X } from "@phosphor-icons/react";
+import { useTheme, type ThemeMode } from "@/lib/theme";
 
 type RenderState =
   | { readonly status: "loading" }
@@ -17,54 +18,86 @@ interface MermaidDiagramProps {
   readonly eager?: boolean;
 }
 
-let mermaidInitialized = false;
+const LIGHT_THEME_VARS = {
+  primaryColor: "#ffffff",
+  primaryTextColor: "#0b0f19",
+  primaryBorderColor: "#1d4ed8",
+  lineColor: "#4b5563",
+  secondaryColor: "#f6f7f9",
+  tertiaryColor: "#eff6ff",
+  clusterBkg: "#f6f7f9",
+  clusterBorder: "#d1d5db",
+  edgeLabelBackground: "#ffffff",
+  fontSize: "13px",
+  xyChart: {
+    backgroundColor: "#ffffff",
+    titleColor: "#0b0f19",
+    xAxisLabelColor: "#4b5563",
+    yAxisLabelColor: "#4b5563",
+    xAxisTitleColor: "#0b0f19",
+    yAxisTitleColor: "#0b0f19",
+    xAxisLineColor: "#d1d5db",
+    yAxisLineColor: "#d1d5db",
+    plotColorPalette: "#1d4ed8, #b91c1c, #15803d",
+  },
+} as const;
 
-async function renderMermaidSvg(id: string, code: string): Promise<string> {
-  const mermaidModule = await import("mermaid");
-  const mermaid = mermaidModule.default;
+const DARK_THEME_VARS = {
+  primaryColor: "#1f1f1f",
+  primaryTextColor: "#f5f5f5",
+  primaryBorderColor: "#60a5fa",
+  lineColor: "#a3a3a3",
+  secondaryColor: "#181818",
+  tertiaryColor: "#272727",
+  clusterBkg: "#181818",
+  clusterBorder: "#313131",
+  edgeLabelBackground: "#181818",
+  fontSize: "13px",
+  xyChart: {
+    backgroundColor: "#181818",
+    titleColor: "#f5f5f5",
+    xAxisLabelColor: "#a3a3a3",
+    yAxisLabelColor: "#a3a3a3",
+    xAxisTitleColor: "#f5f5f5",
+    yAxisTitleColor: "#f5f5f5",
+    xAxisLineColor: "#313131",
+    yAxisLineColor: "#313131",
+    plotColorPalette: "#60a5fa, #f87171, #4ade80",
+  },
+} as const;
 
-  if (!mermaidInitialized) {
-    mermaid.initialize({
-      startOnLoad: false,
-      securityLevel: "strict",
-      theme: "base",
-      fontFamily: "var(--font-geist-sans), system-ui, sans-serif",
-      themeVariables: {
-        primaryColor: "#ffffff",
-        primaryTextColor: "#0b0f19",
-        primaryBorderColor: "#1d4ed8",
-        lineColor: "#4b5563",
-        secondaryColor: "#f6f7f9",
-        tertiaryColor: "#eff6ff",
-        clusterBkg: "#f6f7f9",
-        clusterBorder: "#d1d5db",
-        edgeLabelBackground: "#ffffff",
-        fontSize: "13px",
-        xyChart: {
-          backgroundColor: "#ffffff",
-          titleColor: "#0b0f19",
-          xAxisLabelColor: "#4b5563",
-          yAxisLabelColor: "#4b5563",
-          xAxisTitleColor: "#0b0f19",
-          yAxisTitleColor: "#0b0f19",
-          xAxisLineColor: "#d1d5db",
-          yAxisLineColor: "#d1d5db",
-          plotColorPalette: "#1d4ed8, #b91c1c, #15803d",
+let lastThemeApplied: ThemeMode | null = null;
+let renderQueue: Promise<unknown> = Promise.resolve();
+
+function renderMermaidSvg(id: string, code: string, theme: ThemeMode): Promise<string> {
+  const task = renderQueue.then(async () => {
+    const mermaidModule = await import("mermaid");
+    const mermaid = mermaidModule.default;
+
+    if (lastThemeApplied !== theme) {
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "strict",
+        theme: "base",
+        fontFamily: "var(--font-geist-sans), system-ui, sans-serif",
+        themeVariables: theme === "dark" ? DARK_THEME_VARS : LIGHT_THEME_VARS,
+        flowchart: {
+          htmlLabels: true,
+          curve: "basis",
+          padding: 16,
+          nodeSpacing: 36,
+          rankSpacing: 44,
         },
-      },
-      flowchart: {
-        htmlLabels: true,
-        curve: "basis",
-        padding: 16,
-        nodeSpacing: 36,
-        rankSpacing: 44,
-      },
-    });
-    mermaidInitialized = true;
-  }
+      });
+      lastThemeApplied = theme;
+    }
 
-  const { svg } = await mermaid.render(id, code);
-  return svg;
+    const { svg } = await mermaid.render(id, code);
+    return svg;
+  });
+
+  renderQueue = task.catch(() => undefined);
+  return task;
 }
 
 export function MermaidDiagram({
@@ -78,6 +111,7 @@ export function MermaidDiagram({
   const rawId = useId();
   const safeId = `mmd-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const figureRef = useRef<HTMLElement | null>(null);
+  const theme = useTheme();
   const [shouldRender, setShouldRender] = useState(eager);
   const [renderState, setRenderState] = useState<RenderState>({ status: "loading" });
   const [showSource, setShowSource] = useState(false);
@@ -107,7 +141,7 @@ export function MermaidDiagram({
     if (!shouldRender) return;
     let cancelled = false;
 
-    renderMermaidSvg(`${safeId}-${Date.now()}`, code)
+    renderMermaidSvg(`${safeId}-${theme}-${Date.now()}`, code, theme)
       .then((svg) => {
         if (!cancelled) {
           setRenderState({ status: "ready", svg });
@@ -124,7 +158,7 @@ export function MermaidDiagram({
     return () => {
       cancelled = true;
     };
-  }, [code, safeId, shouldRender]);
+  }, [code, safeId, shouldRender, theme]);
 
   useEffect(() => {
     if (!expanded) return;
@@ -261,7 +295,7 @@ export function MermaidDiagram({
           aria-modal="true"
           aria-label={title}
           onClick={() => setExpanded(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
         >
           <div
             onClick={(event) => event.stopPropagation()}

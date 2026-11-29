@@ -12,7 +12,7 @@ export default function NotFound() {
         <div className="pt-2">
           <Link
             href="/"
-            className="button-md interactive-surface inline-flex items-center justify-center rounded-lg bg-[var(--ink-primary)] px-3 py-2 text-white hover:bg-[var(--accent-signal)]"
+            className="button-md interactive-surface inline-flex items-center justify-center rounded-lg bg-[var(--btn-primary-bg)] px-3 py-2 text-[var(--btn-primary-fg)] hover:bg-[var(--btn-primary-hover-bg)] hover:text-[var(--btn-primary-hover-fg)]"
           >
             Return to project overview
           </Link>

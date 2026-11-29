@@ -45,7 +45,7 @@ export function ArchitectureTabs({ diagrams }: ArchitectureTabsProps) {
               onClick={() => setSelectedId(view.id as ArchitectureDiagramId)}
               className={`button-sm interactive-surface rounded-lg px-3 py-2 ${
                 isSelected
-                  ? "bg-[var(--ink-primary)] text-white"
+                  ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]"
                   : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
               }`}
             >

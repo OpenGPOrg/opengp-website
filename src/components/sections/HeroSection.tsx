@@ -30,7 +30,7 @@ export function HeroSection({ overviewDiagram }: HeroSectionProps) {
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <a
               href="#architecture"
-              className="button-md interactive-surface inline-flex items-center justify-center rounded-lg bg-[var(--ink-primary)] px-3 py-2 text-white hover:bg-[var(--accent-signal)]"
+              className="button-md interactive-surface inline-flex items-center justify-center rounded-lg bg-[var(--btn-primary-bg)] px-3 py-2 text-[var(--btn-primary-fg)] hover:bg-[var(--btn-primary-hover-bg)] hover:text-[var(--btn-primary-hover-fg)]"
             >
               Explore system architecture
             </a>

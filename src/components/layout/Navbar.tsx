@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { NAV_ITEMS } from "@/data/navigation";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export function Navbar() {
   const [activeId, setActiveId] = useState<string>("hero");
@@ -58,7 +59,8 @@ export function Navbar() {
       <header className="pointer-events-none fixed inset-x-0 top-4 z-40 flex justify-center px-4">
         <nav
           aria-label="Primary navigation"
-          className="pointer-events-auto flex items-center gap-2 rounded-2xl border border-[var(--border-hairline)] bg-white/85 px-3 py-2 backdrop-blur-md"
+          style={{ backgroundColor: "var(--navbar-bg)" }}
+          className="pointer-events-auto flex items-center gap-2 rounded-2xl border border-[var(--border-hairline)] px-3 py-2 backdrop-blur-md"
         >
           <a
             href="#hero"
@@ -87,7 +89,7 @@ export function Navbar() {
                     aria-current={isActive ? "location" : undefined}
                     className={`title-4 interactive-surface rounded-lg px-3 py-1.5 ${
                       isActive
-                        ? "bg-[var(--ink-primary)] text-white"
+                        ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]"
                         : "text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
                     }`}
                   >
@@ -98,13 +100,20 @@ export function Navbar() {
             })}
           </ul>
 
+          <span
+            className="h-4 w-px bg-[var(--border-hairline)]"
+            aria-hidden="true"
+          />
+
+          <ThemeToggle />
+
           <button
             type="button"
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="interactive-surface ml-2 flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] md:hidden"
+            className="interactive-surface flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-base)] text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] md:hidden"
           >
             <span className="relative flex h-4 w-4 flex-col items-center justify-center">
               <span
@@ -131,7 +140,8 @@ export function Navbar() {
       <div
         id="mobile-nav-drawer"
         aria-hidden={!menuOpen}
-        className={`fixed inset-0 z-30 bg-white/95 backdrop-blur-xl transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:hidden ${
+        style={{ backgroundColor: "var(--drawer-bg)" }}
+        className={`fixed inset-0 z-30 backdrop-blur-xl transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:hidden ${
           menuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
       >

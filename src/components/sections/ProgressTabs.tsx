@@ -45,7 +45,7 @@ export function ProgressTabs({
               onClick={() => setActiveId(mod.id)}
               className={`button-sm interactive-surface inline-flex items-center gap-2 rounded-lg px-3 py-2 ${
                 selected
-                  ? "bg-[var(--ink-primary)] text-white"
+                  ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]"
                   : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
               }`}
             >
