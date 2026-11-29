@@ -40,7 +40,9 @@
 
 /* Dark theme strictly using landing-page-design B4 flat surfaces:
    #000000, #181818, #1F1F1F, #272727, #313131 */
-[data-theme="dark"] {
+:root[data-theme="dark"],
+html[data-theme="dark"],
+html.dark {
   color-scheme: dark;
   --surface-base: #000000;
   --surface-subtle: #181818;

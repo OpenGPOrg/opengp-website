@@ -10,8 +10,10 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      onClick={toggleDocumentTheme}
+      onClick={() => toggleDocumentTheme()}
+      title={isDark ? "Switch to light theme" : "Switch to dark theme"}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      aria-pressed={isDark}
       className="interactive-surface flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-base)] text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]"
     >
       {isDark ? (
