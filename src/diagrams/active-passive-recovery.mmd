@@ -1,0 +1,24 @@
+flowchart TB
+    subgraph HOT["1. Active Pipeline &amp; Periodic Checkpointing"]
+        direction LR
+        A1["A1 (L0..L5)<br/>Active GPU"] --> A2["A2 (L6..L9)<br/>Checkpoint boundary"]
+        A2 --> A3["A3 (L10..L15)<br/>Node disconnects"]
+        A3 -.-> A4["A4 (L16..L18)<br/>Active GPU"]
+    end
+
+    subgraph SWARM["2. Passive (N, K) Reed-Solomon Swarm"]
+        direction LR
+        REL["Passive Entry Node<br/>RS encode into k+m shards"] --> DHT["Kademlia DHT + Shards<br/>Any K of N peers reconstruct state"]
+    end
+
+    subgraph REC["3. Replacement GPU Recovery"]
+        direction LR
+        B3["Replacement Peer B3 (L10..L15)<br/>Single local prefill pass"] --> A4R["Resume forward pass to A4"]
+    end
+
+    A2 -->|"Offload activation tensor"| REL
+    DHT -->|"Parallel fetch K shards"| B3
+    A3 -.->|"Failure detected via DHT"| B3
+
+    style A3 stroke:#b91c1c,fill:#fef2f2,color:#991b1b
+    style B3 stroke:#15803d,fill:#f0fdf4,color:#166534

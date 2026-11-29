@@ -1,0 +1,29 @@
+flowchart LR
+    GGUF["GGUF Model File<br/>Zero-hardcoding metadata &amp; weights"] --> P1
+
+    subgraph P1["Phase 1: Perception (CPU / Zero VRAM)"]
+        direction TB
+        TOK["Prompt Template &amp; Regex Pre-Tokenizer"]
+        BPE["O(M log M) BPE Merge Tournament"]
+        EMB["Host mmap token_embd Lookup -> H0"]
+        TOK --> BPE --> EMB
+    end
+
+    subgraph P2["Phase 2: Reasoner (CUDA / Metal / Vulkan / CPU)"]
+        direction TB
+        BUD["KV-First Memory Budget &amp; Auto-Halving"]
+        SLICE["LayerRange [layer_start .. layer_end)"]
+        FUSED["Unified Fused Graph: RMSNorm, RoPE,<br/>FlashAttention (GQA MMA), SwiGLU / SSM"]
+        BUD --> SLICE --> FUSED
+    end
+
+    subgraph P3["Phase 3: Responder"]
+        direction TB
+        LM["Unembedding lm_head (GPU / CPU)"]
+        SMP["Sampler: Rep Penalty, Temp, Top-K, Min-P, Top-P"]
+        DET["Streaming UTF-8 Detokenizer &amp; EOT Stop"]
+        LM --> SMP --> DET
+    end
+
+    P1 -->|"ActivationPacket"| P2
+    P2 -->|"Next stage or final hidden state"| P3

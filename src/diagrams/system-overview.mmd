@@ -1,0 +1,25 @@
+flowchart LR
+    U["Users<br/>Batch LLM requests"] -->|"Submit batch"| GW["Gateway Node<br/>Pipeline selection &amp; task registry"]
+    GW -->|"Dispatch job"| ACT
+    ACT -->|"Stream results"| GW
+
+    subgraph ACT["Active Compute Network (Volunteer GPUs)"]
+        direction LR
+        A1["Peer A1<br/>Layers 0..5"] --> A2["Peer A2<br/>Layers 6..9"] --> A3["Peer A3<br/>Layers 10..15"] --> A4["Peer A4<br/>Layers 16..18"]
+    end
+
+    subgraph DHT["Kademlia DHT Overlay"]
+        direction TB
+        NS1["NS1: Layer placement &amp; peer liveness"]
+        NS2["NS2: Shard manifest index &amp; context"]
+    end
+
+    subgraph PASS["Passive Storage Network (GPU-free RAM / SSD)"]
+        direction LR
+        P0["Passive Relay<br/>RS (N, K) encode"] --> P1["Storage Peers<br/>Erasure coded shards"]
+    end
+
+    ACT -.->|"Heartbeat &amp; lookup"| DHT
+    ACT -->|"Periodic checkpoint"| PASS
+    PASS -->|"Fast k-of-N recovery"| ACT
+    PASS -->|"Publish manifest"| DHT

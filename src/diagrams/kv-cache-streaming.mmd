@@ -1,0 +1,14 @@
+flowchart LR
+    subgraph NODE["Active Volunteer Node (Bounded GPU VRAM)"]
+        direction LR
+        CPU["CPU Host RAM<br/>Full KV cache stored in host memory<br/>Prevents GPU OOM crashes"]
+        FLT["Smart Summary Filter<br/>Fast GPU relevance check against<br/>summary table for current token"]
+        GPU["GPU VRAM<br/>Streams only top 5% to 10%<br/>relevant KV entries per decode step"]
+
+        CPU -->|"Summary metadata"| FLT
+        FLT -->|"Selected page indices"| CPU
+        CPU -->|"PCIe stream (top 5..10%)"| GPU
+    end
+
+    style GPU stroke:#15803d,fill:#f0fdf4,color:#166534
+    style FLT stroke:#1d4ed8,fill:#eff6ff,color:#1e3a8a

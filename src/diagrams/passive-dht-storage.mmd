@@ -1,0 +1,31 @@
+flowchart TB
+    DHT["Passive Kademlia DHT Overlay<br/>Server Mode only (role=passive, disk-persisted)"]
+
+    ACTA["Active Compute Node A<br/>ActiveNodeClient (Client Mode, port=0)"]
+    REL["Random Passive Relay Peer 0<br/>StoreCheckpoint gRPC (64 MiB)<br/>Stores Chunk #0 locally + zfec RS(k=4, m=2)"]
+
+    subgraph PEERS["XOR-Closest Passive Storage Peers (+ Failover Queue)"]
+        direction LR
+        P1["Passive Peer 1<br/>Chunk #1"]
+        P2["Passive Peer 2<br/>Chunk #2"]
+        P3["Passive Peer 3<br/>Chunk #3"]
+        P4["Passive Peer 4<br/>Chunk #4"]
+        P5["Passive Peer 5<br/>Chunk #5"]
+    end
+
+    ACTB["Replacement Active Node B<br/>Parallel GetChunk fast-path (stops at k=4)<br/>Local RS decode &amp; ActivationSerializer"]
+
+    ACTA -.->|"Random relay discovery"| DHT
+    ACTA -->|"1. Offload serialized tensor"| REL
+    REL -->|"2. Publish manifest (storage_index)"| DHT
+    REL -->|"3. Parallel StoreChunk"| P1
+    REL --> P2
+    REL --> P3
+    REL --> P4
+    REL --> P5
+
+    DHT -.->|"4. Fetch checkpoint manifest"| ACTB
+    P1 -->|"5. Any 4 of 6 surviving shards"| ACTB
+    P2 --> ACTB
+    P3 --> ACTB
+    P4 --> ACTB
