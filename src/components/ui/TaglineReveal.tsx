@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Sparkle } from "@phosphor-icons/react";
 
 interface TaglineRevealProps {
   readonly text: string;
@@ -62,18 +63,36 @@ export function TaglineReveal({ text }: TaglineRevealProps) {
     <section
       ref={containerRef}
       aria-label="Core project thesis"
-      className="border-y border-[var(--border-hairline)] bg-[var(--surface-subtle)] py-20 md:py-24"
+      className="relative overflow-hidden border-y border-[var(--border-hairline)] bg-[var(--surface-subtle)] py-24 md:py-32"
     >
-      <div className="mx-auto max-w-6xl px-6">
-        <p className="heading-3 max-w-[680px] leading-tight">
+      {/* Background ambient glow */}
+      <div
+        className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[350px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25 blur-[100px]"
+        style={{
+          background: "radial-gradient(ellipse at center, rgba(16, 185, 129, 0.4), rgba(6, 182, 212, 0.2), transparent 70%)",
+        }}
+        aria-hidden="true"
+      />
+
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="flex items-center gap-2 mb-6">
+          <Sparkle size={18} className="text-emerald-400" weight="fill" />
+          <span className="caption-3 font-mono font-medium tracking-wider uppercase text-emerald-400">
+            OpenGP Core Mission
+          </span>
+        </div>
+
+        <p className="heading-2 max-w-4xl tracking-tight leading-tight">
           {words.map((word, index) => {
             const isRevealed = reducedMotion || index < activeCount;
             return (
               <span
                 key={`${word}-${index}`}
-                className="inline-block transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                className="inline-block transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 style={{
-                  opacity: isRevealed ? 1 : 0.28,
+                  opacity: isRevealed ? 1 : 0.22,
+                  transform: isRevealed ? "translateY(0)" : "translateY(4px)",
+                  color: isRevealed ? "var(--ink-primary)" : "var(--ink-tertiary)",
                 }}
               >
                 {word}

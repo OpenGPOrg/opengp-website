@@ -14,16 +14,16 @@ function notifyListeners(): void {
 }
 
 export function getClientTheme(): ThemeMode {
-  if (typeof document === "undefined") return "light";
+  if (typeof document === "undefined") return "dark";
   const root = document.documentElement;
-  if (root.getAttribute("data-theme") === "dark" || root.classList.contains("dark")) {
-    return "dark";
+  if (root.getAttribute("data-theme") === "light") {
+    return "light";
   }
-  return "light";
+  return "dark";
 }
 
 function getServerSnapshot(): ThemeMode {
-  return "light";
+  return "dark";
 }
 
 function applyThemeToDom(theme: ThemeMode): void {
