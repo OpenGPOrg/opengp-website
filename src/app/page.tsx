@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { getAllDiagrams } from "@/lib/diagrams";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { MotivationSection } from "@/components/sections/MotivationSection";
@@ -14,6 +15,8 @@ import { TeamSection } from "@/components/sections/TeamSection";
 import { ReferencesSection } from "@/components/sections/ReferencesSection";
 
 export default async function HomePage() {
+  "use cache";
+  cacheLife("max");
   const diagrams = await getAllDiagrams();
 
   return (
@@ -21,8 +24,15 @@ export default async function HomePage() {
       <HeroSection overviewDiagram={diagrams["system-overview"]} />
       <MotivationSection />
       <TaglineReveal text="Pool idle consumer GPUs for batch LLM inference without out of memory crashes or lost progress when volunteer peers disconnect." />
-      <ProgressSection diagrams={diagrams} />
-      <ArchitectureSection diagrams={diagrams} />
+      <ProgressSection
+        inferenceDiagram={diagrams["inference-engine-pipeline"]}
+        passiveDiagram={diagrams["passive-dht-storage"]}
+      />
+      <ArchitectureSection
+        systemOverview={diagrams["system-overview"]}
+        activePassiveRecovery={diagrams["active-passive-recovery"]}
+        kvCacheStreaming={diagrams["kv-cache-streaming"]}
+      />
       <RelatedWorkSection />
       <ObjectivesSection />
       <ExperimentSection

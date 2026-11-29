@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ArrowsOutSimple, Code, Copy, Check, X } from "@phosphor-icons/react";
 
 type RenderState =
@@ -14,6 +14,7 @@ interface MermaidDiagramProps {
   readonly caption?: string;
   readonly figureLabel?: string;
   readonly sourcePath?: string;
+  readonly eager?: boolean;
 }
 
 let mermaidInitialized = false;
@@ -72,15 +73,38 @@ export function MermaidDiagram({
   caption,
   figureLabel,
   sourcePath,
+  eager = false,
 }: MermaidDiagramProps) {
   const rawId = useId();
   const safeId = `mmd-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const figureRef = useRef<HTMLElement | null>(null);
+  const [shouldRender, setShouldRender] = useState(eager);
   const [renderState, setRenderState] = useState<RenderState>({ status: "loading" });
   const [showSource, setShowSource] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    if (shouldRender) return;
+    const node = figureRef.current;
+    if (!node) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShouldRender(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "300px 0px" }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [shouldRender]);
+
+  useEffect(() => {
+    if (!shouldRender) return;
     let cancelled = false;
 
     renderMermaidSvg(`${safeId}-${Date.now()}`, code)
@@ -100,7 +124,7 @@ export function MermaidDiagram({
     return () => {
       cancelled = true;
     };
-  }, [code, safeId]);
+  }, [code, safeId, shouldRender]);
 
   useEffect(() => {
     if (!expanded) return;
@@ -124,7 +148,10 @@ export function MermaidDiagram({
   };
 
   return (
-    <figure className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-base)] p-2">
+    <figure
+      ref={figureRef}
+      className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-base)] p-2"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
         <div className="flex items-center gap-2">
           {figureLabel ? (
@@ -137,7 +164,7 @@ export function MermaidDiagram({
 
         <div className="flex items-center gap-1">
           {sourcePath ? (
-            <span className="caption-5 hidden font-mono text-[var(--ink-tertiary)] sm:inline-block sm:mr-2">
+            <span className="caption-5 hidden font-mono text-[var(--ink-tertiary)] sm:mr-2 sm:inline-block">
               {sourcePath}
             </span>
           ) : null}
@@ -162,7 +189,6 @@ export function MermaidDiagram({
         </div>
       </div>
 
-      {/* Inner frame: outer 16px (rounded-2xl) - 8px padding = 8px (rounded-lg) */}
       <div className="overflow-x-auto rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-4 md:p-6">
         {showSource ? (
           <div className="relative">

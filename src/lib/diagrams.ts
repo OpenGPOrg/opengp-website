@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { cacheLife } from "next/cache";
 
 const DIAGRAM_FILES = {
   "system-overview": "system-overview.mmd",
@@ -17,6 +18,7 @@ const DIAGRAMS_DIR = path.join(process.cwd(), "src", "diagrams");
 
 export async function getDiagramSource(id: DiagramId): Promise<string> {
   "use cache";
+  cacheLife("max");
   const filename = DIAGRAM_FILES[id];
   const filePath = path.join(DIAGRAMS_DIR, filename);
   const content = await readFile(filePath, "utf8");
@@ -25,6 +27,7 @@ export async function getDiagramSource(id: DiagramId): Promise<string> {
 
 export async function getAllDiagrams(): Promise<Record<DiagramId, string>> {
   "use cache";
+  cacheLife("max");
   const entries = await Promise.all(
     (Object.keys(DIAGRAM_FILES) as DiagramId[]).map(async (id) => {
       const source = await getDiagramSource(id);

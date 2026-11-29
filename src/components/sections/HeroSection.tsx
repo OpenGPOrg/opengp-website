@@ -59,6 +59,7 @@ export function HeroSection({ overviewDiagram }: HeroSectionProps) {
             figureLabel="Overview"
             sourcePath="src/diagrams/system-overview.mmd"
             caption="Gateway Node dispatches batch jobs across Active GPU peers, backed by a GPU free Passive Storage Network and a Kademlia DHT overlay."
+            eager
           />
         </div>
       </div>

@@ -8,19 +8,30 @@ import "./globals.css";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  display: "swap",
 });
 
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "OpenGP | Peer to Peer Volunteer Computing for Distributed LLM Inference",
   description:
     "Final year research project by Team OpenGP: fault tolerant, memory bounded distributed LLM batch inference across heterogeneous volunteer consumer GPUs.",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
+    url: "/",
     title: "OpenGP | Distributed LLM Inference on Volunteer GPUs",
     description:
       "Peer to peer volunteer computing system with Reed Solomon crash recovery, Kademlia DHT coordination, and query aware Key Value cache streaming.",
