@@ -13,8 +13,8 @@ export function Section({ id, surface = "base", children }: SectionProps) {
       : "bg-[var(--surface-base)]";
 
   return (
-    <section id={id} className={`${surfaceClass} py-16 md:py-24`}>
-      <div className="mx-auto max-w-6xl px-6">{children}</div>
+    <section id={id} className={`relative ${surfaceClass} py-20 md:py-28 transition-colors duration-300`}>
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">{children}</div>
     </section>
   );
 }

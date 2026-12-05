@@ -20,8 +20,8 @@ export interface ProofItem {
 }
 
 export const HERO_PROOF_ITEMS = [
-  { label: "Active backend", value: "C++17 GGML engine" },
-  { label: "Passive storage", value: "Reed Solomon (4, 2) + Kademlia" },
-  { label: "Target workload", value: "Batch LLM inference" },
-  { label: "Supervisor", value: "Dr. Adeesha Wijayasiri" },
+  { label: "Execution Engine", value: "Native C++17 Tensor Core Engine" },
+  { label: "Fault Tolerance", value: "Reed-Solomon (4, 2) + Kademlia DHT" },
+  { label: "Target Workload", value: "Distributed Batch LLM Inference" },
+  { label: "Research Supervision", value: "Dr. Adeesha Wijayasiri" },
 ] as const satisfies readonly ProofItem[];

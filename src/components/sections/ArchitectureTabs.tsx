@@ -27,11 +27,12 @@ export function ArchitectureTabs({ diagrams }: ArchitectureTabsProps) {
   const activeDiagram = diagrams[activeView.id as ArchitectureDiagramId];
 
   return (
-    <>
+    <div className="space-y-8">
+      {/* Tab Selectors */}
       <div
         role="tablist"
         aria-label="Architecture diagrams"
-        className="mb-8 inline-flex flex-wrap gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-base)] p-1"
+        className="inline-flex flex-wrap gap-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-1.5 backdrop-blur-xl shadow-lg"
       >
         {ARCHITECTURE_VIEWS.map((view) => {
           const isSelected = view.id === activeView.id;
@@ -43,10 +44,10 @@ export function ArchitectureTabs({ diagrams }: ArchitectureTabsProps) {
               aria-selected={isSelected}
               aria-controls={`arch-panel-${view.id}`}
               onClick={() => setSelectedId(view.id as ArchitectureDiagramId)}
-              className={`button-sm interactive-surface rounded-lg px-3 py-2 ${
+              className={`rounded-xl px-4 py-2 text-sm font-semibold transition-all duration-200 ${
                 isSelected
-                  ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]"
-                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                  ? "bg-emerald-500 text-emerald-950 shadow-md shadow-emerald-500/20"
+                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-white/[0.04]"
               }`}
             >
               {view.label}
@@ -60,7 +61,7 @@ export function ArchitectureTabs({ diagrams }: ArchitectureTabsProps) {
         role="tabpanel"
         className="grid grid-cols-1 gap-6 lg:grid-cols-12"
       >
-        <div className="lg:col-span-8">
+        <div className="overflow-hidden rounded-3xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-4 sm:p-6 backdrop-blur-xl shadow-xl lg:col-span-8">
           <MermaidDiagram
             code={activeDiagram}
             title={activeView.title}
@@ -70,22 +71,23 @@ export function ArchitectureTabs({ diagrams }: ArchitectureTabsProps) {
           />
         </div>
 
-        <aside className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-base)] p-6 lg:col-span-4">
+        <aside className="glass-card-glow flex flex-col justify-between rounded-3xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-6 sm:p-7 backdrop-blur-xl shadow-xl lg:col-span-4">
           <div>
-            <p className="caption-3 font-mono text-[var(--accent-signal)]">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-0.5 text-xs font-mono font-medium text-emerald-400">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
               {activeView.figureLabel}
-            </p>
-            <h3 className="heading-6 mt-2 text-[var(--ink-primary)]">
+            </div>
+            <h3 className="heading-5 mt-3 text-[var(--ink-primary)]">
               {activeView.title}
             </h3>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-5 space-y-3.5">
               {activeView.keyPoints.map((point) => (
                 <li
                   key={point}
-                  className="body-6 flex items-start gap-2.5 text-[var(--ink-secondary)]"
+                  className="body-6 flex items-start gap-3 text-[var(--ink-secondary)] leading-relaxed"
                 >
                   <span
-                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-signal)]"
+                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400"
                     aria-hidden="true"
                   />
                   <span>{point}</span>
@@ -94,11 +96,11 @@ export function ArchitectureTabs({ diagrams }: ArchitectureTabsProps) {
             </ul>
           </div>
 
-          <p className="caption-4 mt-6 border-t border-[var(--border-hairline)] pt-4 font-mono text-[var(--ink-tertiary)]">
-            Editable Mermaid source stored in src/diagrams/{activeView.id}.mmd
+          <p className="caption-4 mt-8 border-t border-[var(--border-hairline)] pt-4 font-mono text-[var(--ink-tertiary)]">
+            Source: src/diagrams/{activeView.id}.mmd
           </p>
         </aside>
       </div>
-    </>
+    </div>
   );
 }

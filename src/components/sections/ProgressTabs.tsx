@@ -27,11 +27,12 @@ export function ProgressTabs({
     activeModule.id === "inference-system" ? inferenceDiagram : passiveDiagram;
 
   return (
-    <>
+    <div className="space-y-8">
+      {/* Modern Console Tab Selector */}
       <div
         role="tablist"
         aria-label="Implemented subsystems"
-        className="mb-8 inline-flex flex-wrap gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-1"
+        className="inline-flex flex-wrap gap-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-1.5 backdrop-blur-xl shadow-lg"
       >
         {PROGRESS_MODULES.map((mod) => {
           const selected = mod.id === activeModule.id;
@@ -43,16 +44,16 @@ export function ProgressTabs({
               aria-selected={selected}
               aria-controls={`progress-panel-${mod.id}`}
               onClick={() => setActiveId(mod.id)}
-              className={`button-sm interactive-surface inline-flex items-center gap-2 rounded-lg px-3 py-2 ${
+              className={`inline-flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 ${
                 selected
-                  ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]"
-                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                  ? "bg-emerald-500 text-emerald-950 shadow-md shadow-emerald-500/20"
+                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-white/[0.04]"
               }`}
             >
               {mod.id === "inference-system" ? (
-                <Cpu size={16} weight="regular" aria-hidden="true" />
+                <Cpu size={18} weight={selected ? "fill" : "regular"} aria-hidden="true" />
               ) : (
-                <HardDrives size={16} weight="regular" aria-hidden="true" />
+                <HardDrives size={18} weight={selected ? "fill" : "regular"} aria-hidden="true" />
               )}
               <span>{mod.tabLabel}</span>
             </button>
@@ -61,22 +62,23 @@ export function ProgressTabs({
       </div>
 
       <div id={`progress-panel-${activeModule.id}`} role="tabpanel" className="space-y-8">
-        <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-base)] p-6">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-6">
-            <div className="max-w-2xl space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="caption-3 inline-flex items-center gap-1.5 rounded-md border border-[var(--status-pass-border)] bg-[var(--status-pass-bg)] px-2 py-0.5 text-[var(--status-pass-fg)]">
+        {/* Module Overview Card */}
+        <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-6 sm:p-8 backdrop-blur-xl shadow-xl transition-all hover:border-emerald-500/30">
+          <div className="flex flex-wrap items-start justify-between gap-6 border-b border-[var(--border-hairline)] pb-6">
+            <div className="max-w-2xl space-y-3">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="caption-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-emerald-400 font-semibold">
                   <CheckCircle size={14} weight="fill" aria-hidden="true" />
                   {activeModule.statusLabel}
                 </span>
-                <span className="caption-4 font-mono text-[var(--ink-tertiary)]">
+                <span className="caption-4 font-mono text-[var(--ink-tertiary)] rounded-md border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-2.5 py-1">
                   {activeModule.stack}
                 </span>
               </div>
-              <h3 className="heading-5 text-[var(--ink-primary)]">
+              <h3 className="heading-4 text-[var(--ink-primary)]">
                 {activeModule.repoName}
               </h3>
-              <p className="body-3 text-[var(--ink-secondary)]">
+              <p className="body-3 text-[var(--ink-secondary)] leading-relaxed">
                 {activeModule.summary}
               </p>
             </div>
@@ -86,10 +88,10 @@ export function ProgressTabs({
                 href={activeModule.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="button-sm interactive-surface inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-2 text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 transition-all duration-200 shadow-sm"
               >
                 <span>View repository</span>
-                <ArrowUpRight size={15} weight="regular" aria-hidden="true" />
+                <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
               </a>
             ) : null}
           </div>
@@ -98,29 +100,38 @@ export function ProgressTabs({
             {activeModule.highlights.map((item) => (
               <div
                 key={item.title}
-                className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-4"
+                className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)]/70 p-5 transition-all hover:border-white/20"
               >
-                <h4 className="title-4 text-[var(--ink-primary)]">{item.title}</h4>
-                <p className="body-6 mt-2 text-[var(--ink-secondary)]">{item.detail}</p>
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  <h4 className="title-4 font-semibold text-[var(--ink-primary)]">{item.title}</h4>
+                </div>
+                <p className="body-6 text-[var(--ink-secondary)] leading-relaxed">{item.detail}</p>
               </div>
             ))}
           </div>
         </div>
 
-        <MermaidDiagram
-          code={activeDiagram}
-          title={activeModule.tabLabel}
-          figureLabel="Implementation"
-          sourcePath={`src/diagrams/${activeModule.diagramId}.mmd`}
-          caption={activeModule.diagramCaption}
-        />
+        {/* Subsystem Pipeline Diagram */}
+        <div className="overflow-hidden rounded-3xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-4 sm:p-6 backdrop-blur-xl shadow-xl">
+          <MermaidDiagram
+            code={activeDiagram}
+            title={activeModule.tabLabel}
+            figureLabel="Implementation Pipeline"
+            sourcePath={`src/diagrams/${activeModule.diagramId}.mmd`}
+            caption={activeModule.diagramCaption}
+          />
+        </div>
 
-        <CodeBlock
-          title={activeModule.codeTitle}
-          language={activeModule.codeLanguage}
-          code={activeModule.codeSnippet}
-        />
+        {/* Code Snippet Box */}
+        <div className="overflow-hidden rounded-3xl border border-[var(--border-hairline)] shadow-xl">
+          <CodeBlock
+            title={activeModule.codeTitle}
+            language={activeModule.codeLanguage}
+            code={activeModule.codeSnippet}
+          />
+        </div>
       </div>
-    </>
+    </div>
   );
 }
