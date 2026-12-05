@@ -17,8 +17,8 @@ export function ProgressSection({
       <ScrollReveal>
         <SectionHeader
           context="Current engineering progress"
-          title="Two core subsystems implemented and verified"
-          lead="Beyond the initial proposal, both foundational layers of OpenGP are built and running: the C++17 multi backend inference engine and the Python gRPC passive storage overlay."
+          title="Two core subsystems implemented and benchmarked"
+          lead="Beyond the initial proposal, both foundational layers of OpenGP are built and verified: the C++17 multi backend inference engine with CUDA and CPU backend benchmarks, and the Python gRPC passive storage overlay."
         />
         <ProgressTabs
           inferenceDiagram={inferenceDiagram}
