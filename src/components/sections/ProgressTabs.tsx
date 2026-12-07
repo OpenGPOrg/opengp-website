@@ -6,15 +6,18 @@ import { PROGRESS_MODULES, type ProgressModuleId } from "@/data/progress";
 import { MermaidDiagram } from "@/components/ui/MermaidDiagram";
 import { CodeBlock } from "@/components/ui/CodeBlock";
 import { InferenceBenchmarks } from "@/components/sections/InferenceBenchmarks";
+import type { BenchmarkSuiteData } from "@/lib/benchmarks";
 
 interface ProgressTabsProps {
   readonly inferenceDiagram: string;
   readonly passiveDiagram: string;
+  readonly benchmarkSuites: readonly BenchmarkSuiteData[];
 }
 
 export function ProgressTabs({
   inferenceDiagram,
   passiveDiagram,
+  benchmarkSuites,
 }: ProgressTabsProps) {
   const [activeId, setActiveId] = useState<ProgressModuleId>("inference-system");
   const activeModule =
@@ -114,7 +117,9 @@ export function ProgressTabs({
         </div>
 
         {/* Inference Backend Benchmarks */}
-        {activeModule.id === "inference-system" ? <InferenceBenchmarks /> : null}
+        {activeModule.id === "inference-system" ? (
+          <InferenceBenchmarks suites={benchmarkSuites} />
+        ) : null}
 
         {/* Subsystem Pipeline Diagram */}
         <div className="overflow-hidden rounded-3xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-4 sm:p-6 backdrop-blur-xl shadow-xl">

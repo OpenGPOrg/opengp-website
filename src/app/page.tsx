@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import { getAllDiagrams } from "@/lib/diagrams";
+import { getAllBenchmarkSuites } from "@/lib/benchmarks";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { MotivationSection } from "@/components/sections/MotivationSection";
 import { TaglineReveal } from "@/components/ui/TaglineReveal";
@@ -17,7 +18,10 @@ import { ReferencesSection } from "@/components/sections/ReferencesSection";
 export default async function HomePage() {
   "use cache";
   cacheLife("max");
-  const diagrams = await getAllDiagrams();
+  const [diagrams, benchmarkSuites] = await Promise.all([
+    getAllDiagrams(),
+    getAllBenchmarkSuites(),
+  ]);
 
   return (
     <>
@@ -27,6 +31,7 @@ export default async function HomePage() {
       <ProgressSection
         inferenceDiagram={diagrams["inference-engine-pipeline"]}
         passiveDiagram={diagrams["passive-dht-storage"]}
+        benchmarkSuites={benchmarkSuites}
       />
       <ArchitectureSection
         systemOverview={diagrams["system-overview"]}
