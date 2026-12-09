@@ -20,6 +20,8 @@ export const TEAM_MEMBERS: readonly TeamMember[] = [
   {
     name: "Sirithar R.",
     role: "Researcher & Engineer",
+    linkedin: "ttps://www.linkedin.com/in/rahavi-sirithar-a2a507292",
+    github: "https://github.com/RahaviSiri",
   },
   {
     name: "Suriya G.",
